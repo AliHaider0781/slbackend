@@ -1,12 +1,21 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
-
-links: dict[str, str] = {
-    'google': 'https://www.google.com',
-    'bing': 'https://www.bing.com'
-}
+import secrets
+import string
 
 app = FastAPI()
+
+links: dict[str, str] = {}
+
+ALPHABET: str = string.ascii_letters + string.digits
+
+def code_generator() -> str:
+    while True:
+        code = ''
+        for _ in range(6):
+            code += secrets.choice(ALPHABET)
+        if code not in links:
+            return code
 
 @app.get('/{code}')
 def follow_link(code: str):
