@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
-from pydantic import BaseModel, HttpUrl, ValidationError
+from pydantic import BaseModel, HttpUrl
 import secrets
 import string
 
@@ -19,19 +19,22 @@ def code_generator() -> str:
         for _ in range(6):
             code += secrets.choice(ALPHABET)
         if code not in links:
-           return code
+            return code
 
-
-@app.post('/shorten')
+@app.post('/links', status_code=201)
 def create_url(link: LinkCreate):
     url = link.url
-    links[code_generator()] = str(url)
-    return {'message': 'url sent.'}
+    str_url = str(url)
+    code = code_generator()
+    links[code] = str_url
+    return {'code': code, 'url': str_url}
+
 @app.get('/{code}')
 def follow_link(code: str):
     if code not in links:
         raise HTTPException(status_code=404, detail='Link not found')
     return RedirectResponse(url=links[code])
+
 @app.get('/')
 def home():
     return links
