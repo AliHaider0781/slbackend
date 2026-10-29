@@ -1,0 +1,13 @@
+services: 
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: shortlink_user
+      POSTGRES_PASSWORD: shortlink_pass
+      POSTGRES_DB: shortlink_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - shortlink_data:/var/lib/postgresql/data
+volumes:
+  shortlink_data:
