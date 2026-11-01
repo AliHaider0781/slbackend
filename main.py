@@ -3,13 +3,12 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 import secrets
 import string
+from db import get_link, add_link, get_all
 
 class LinkCreate(BaseModel):
     url: HttpUrl
 
 app = FastAPI()
-
-links: dict[str, str] = {}
 
 ALPHABET: str = string.ascii_letters + string.digits
 
@@ -18,23 +17,25 @@ def code_generator() -> str:
         code = ''
         for _ in range(6):
             code += secrets.choice(ALPHABET)
-        if code not in links:
+        if get_link(code) is None:
             return code
 
 @app.post('/links', status_code=201)
 def create_url(link: LinkCreate):
     url = link.url
     str_url = str(url)
-    code = code_generator()
-    links[code] = str_url
+    code: str = code_generator()
+    add_link(code, str_url)
     return {'code': code, 'url': str_url}
 
 @app.get('/{code}')
 def follow_link(code: str):
-    if code not in links:
-        raise HTTPException(status_code=404, detail='Link not found')
-    return RedirectResponse(url=links[code])
+    link = get_link(code)
+    if link:
+        return RedirectResponse(url=link.url)
+    raise HTTPException(status_code=404, detail='Link not found')
 
 @app.get('/')
 def home():
-    return links
+    all_links = get_all()
+    return all_links
