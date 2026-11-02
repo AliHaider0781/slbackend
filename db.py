@@ -1,5 +1,5 @@
 from sqlmodel import create_engine, Session, select
-from models import Link
+from models import Link, Click
 
 database_url: str = 'postgresql+psycopg://shortlink_user:shortlink_pass@localhost:5433/shortlink_db'
 
@@ -21,5 +21,18 @@ def get_link(code: str) -> Link | None:
 def get_all():
     with Session(engine) as session:
         statement = select(Link)
+        result = session.exec(statement)
+        return result.all()
+
+def add_click(found_link_id, referrer: str | None = None, user_agent: str | None = None) -> None:
+    click = Click(link_id=found_link_id, referrer=referrer, user_agent=user_agent)
+
+    with Session(engine) as session:
+        session.add(click)
+        session.commit()
+
+def get_click():
+    with Session(engine) as session:
+        statement = select(Click)
         result = session.exec(statement)
         return result.all()

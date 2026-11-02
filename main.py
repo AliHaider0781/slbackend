@@ -1,9 +1,9 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 import secrets
 import string
-from db import get_link, add_link, get_all
+from db import get_link, add_link, get_all, add_click, get_click
 
 class LinkCreate(BaseModel):
     url: HttpUrl
@@ -28,14 +28,23 @@ def create_url(link: LinkCreate):
     add_link(code, str_url)
     return {'code': code, 'url': str_url}
 
-@app.get('/{code}')
-def follow_link(code: str):
-    link = get_link(code)
-    if link:
-        return RedirectResponse(url=link.url)
-    raise HTTPException(status_code=404, detail='Link not found')
-
 @app.get('/')
 def home():
     all_links = get_all()
     return all_links
+
+@app.get('/stats')
+def get_stat():
+    all_clicks = get_click()
+    return all_clicks
+
+@app.get('/{code}')
+def follow_link(code: str, request: Request):
+    link = get_link(code)
+    referrer: str | None = request.headers.get('referer')
+    user_agent: str | None = request.headers.get('user-agent')
+
+    if link:
+        add_click(found_link_id=link.id, referrer=referrer, user_agent=user_agent)
+        return RedirectResponse(url=link.url)
+    raise HTTPException(status_code=404, detail='Link not found')
