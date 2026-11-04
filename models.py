@@ -13,7 +13,7 @@ class Link(SQLModel, table=True):
 
 class Click(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
-    link_id: int = Field(index=True, foreign_key='link.id')
+    link_id: int = Field(index=True, foreign_key='link.id', ondelete='CASCADE')
     clicked_at: datetime = Field(default_factory=utc_now, sa_type=DateTime(timezone=True))
     referrer: str | None = Field(default=None)
     user_agent: str | None = Field(default=None)

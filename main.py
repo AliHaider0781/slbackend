@@ -3,7 +3,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 import secrets
 import string
-from db import get_link, add_link, get_all, add_click, get_click
+from db import get_link, add_link, get_all, add_click, get_all_clicks, delete_link
 
 class LinkCreate(BaseModel):
     url: HttpUrl
@@ -21,7 +21,7 @@ def code_generator() -> str:
             return code
 
 @app.post('/links', status_code=201)
-def create_url(link: LinkCreate):
+def create_url(link: LinkCreate) -> dict[str, str]:
     url = link.url
     str_url = str(url)
     code: str = code_generator()
@@ -35,16 +35,23 @@ def home():
 
 @app.get('/stats')
 def get_stat():
-    all_clicks = get_click()
+    all_clicks = get_all_clicks()
     return all_clicks
 
 @app.get('/{code}')
-def follow_link(code: str, request: Request):
+def follow_link(code: str, request: Request) -> RedirectResponse:
     link = get_link(code)
     referrer: str | None = request.headers.get('referer')
     user_agent: str | None = request.headers.get('user-agent')
 
     if link:
-        add_click(found_link_id=link.id, referrer=referrer, user_agent=user_agent)
+        add_click(found_link_id=link.id, referrer=referrer, user_agent=user_agent) # type: ignore
         return RedirectResponse(url=link.url)
-    raise HTTPException(status_code=404, detail='Link not found')
+    raise HTTPException(status_code=404, detail='Link not found!')
+
+@app.delete('/links/{code}')
+def remove_links(code: str) -> dict[str, str]:
+    delete_link_success = delete_link(code)
+    if delete_link_success:
+        return delete_link_success
+    raise HTTPException(status_code=404, detail='Link Not Found!')
