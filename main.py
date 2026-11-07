@@ -14,7 +14,7 @@ ALPHABET: str = string.ascii_letters + string.digits
 
 def code_generator() -> str:
     while True:
-        code = ''
+        code: str = ''
         for _ in range(6):
             code += secrets.choice(ALPHABET)
         if get_link(code) is None:
@@ -39,7 +39,7 @@ def get_stat():
     return all_clicks
 
 @app.get('/{code}')
-def follow_link(code: str, request: Request) -> RedirectResponse:
+def follow_url(code: str, request: Request) -> RedirectResponse:
     link = get_link(code)
     referrer: str | None = request.headers.get('referer')
     user_agent: str | None = request.headers.get('user-agent')
@@ -47,11 +47,11 @@ def follow_link(code: str, request: Request) -> RedirectResponse:
     if link:
         add_click(found_link_id=link.id, referrer=referrer, user_agent=user_agent) # type: ignore
         return RedirectResponse(url=link.url)
-    raise HTTPException(status_code=404, detail='Link not found!')
+    raise HTTPException(status_code=404, detail='Link Not Found!')
 
 @app.delete('/links/{code}')
-def remove_links(code: str) -> dict[str, str]:
+def remove_url(code: str) -> dict[str, str]:
     delete_link_success = delete_link(code)
     if delete_link_success:
-        return delete_link_success
-    raise HTTPException(status_code=404, detail='Link Not Found!')
+        return {'message': 'Link and its history have been successfully deleted.'}
+    raise HTTPException(status_code=204, detail='No Content Found!')

@@ -38,7 +38,7 @@ def get_all_clicks():
         result = session.exec(statement)
         return result.all()
 
-def delete_link(code: str) -> dict[str, str]:
+def delete_link(code: str) -> bool:
     with Session(engine) as session:
         statement = select(Link).where(Link.code == code)
         result = session.exec(statement)
@@ -46,5 +46,5 @@ def delete_link(code: str) -> dict[str, str]:
         if link:
             session.delete(link)
             session.commit()
-            return {'message': 'Link and its history have been successfully deleted.'}
-        return {'message': 'Link doesn\'t exist.'}
+            return True
+        return False
