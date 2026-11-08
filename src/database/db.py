@@ -1,5 +1,5 @@
 from sqlmodel import Session, create_engine, select
-from models import Link, Click
+from database.models import Link, Click
 
 database_url: str = 'postgresql+psycopg://shortlink_user:shortlink_pass@localhost:5433/shortlink_db'
 

@@ -1,2 +1,2 @@
 dev:
-	fastapi dev --port 8001
+	fastapi dev src/shortlink/main.py --port 8001

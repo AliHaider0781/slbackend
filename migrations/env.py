@@ -4,7 +4,7 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-from db import database_url
+from database.db import database_url
 
 # =====================================================================
 # STEP 5: Tell Alembic about your tables (Imports)
@@ -12,7 +12,7 @@ from db import database_url
 from sqlmodel import SQLModel
 # Import all your models here so they register with SQLModel.metadata.
 # If your models file is named something else (e.g., app_models.py), change this line.
-from models import * # noqa: F401
+from database.models import * # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

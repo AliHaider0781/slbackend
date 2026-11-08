@@ -3,7 +3,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 import secrets
 import string
-from db import get_link, add_link, get_all, add_click, get_click, delete_link
+from database.db import get_link, add_link, get_all, add_click, get_click, delete_link
 
 class LinkCreate(BaseModel):
     url: HttpUrl
