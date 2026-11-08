@@ -3,7 +3,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 import secrets
 import string
-from db import get_link, add_link, get_all, add_click, get_all_clicks, delete_link
+from db import get_link, add_link, get_all, add_click, get_click, delete_link
 
 class LinkCreate(BaseModel):
     url: HttpUrl
@@ -33,10 +33,12 @@ def home():
     all_links = get_all()
     return all_links
 
-@app.get('/stats')
-def get_stat():
-    all_clicks = get_all_clicks()
-    return all_clicks
+@app.get('/stats/{code}')
+def get_stat(code: str):
+    click = get_click(code)
+    if click:
+        return click
+    raise HTTPException(status_code=404, detail='No Click Found!')
 
 @app.get('/{code}')
 def follow_url(code: str, request: Request) -> RedirectResponse:
