@@ -1,9 +1,16 @@
 from sqlmodel import Session, create_engine, select
 from database.models import Link, Click
+from dotenv import load_dotenv
+import os
 
-database_url: str = 'postgresql+psycopg://shortlink_user:shortlink_pass@localhost:5433/shortlink_db'
+load_dotenv()
 
-engine = create_engine(database_url, echo=True)
+DATABASE_URL = os.environ.get('DATABASE_URL')
+
+if not DATABASE_URL:
+    raise ValueError('DATABASE_URL is missing!')
+
+engine = create_engine(DATABASE_URL, echo=True)
 
 def add_link(code: str, url: str) -> None:
     link = Link(code=code, url=url)
