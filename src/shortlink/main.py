@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, HttpUrl
 import secrets
@@ -19,6 +20,14 @@ def code_generator() -> str:
             code += secrets.choice(ALPHABET)
         if get_link(code) is None:
             return code
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.post('/links', status_code=201)
 def create_url(link: LinkCreate) -> dict[str, str]:
@@ -56,4 +65,4 @@ def remove_url(code: str) -> dict[str, str]:
     delete_link_success = delete_link(code)
     if delete_link_success:
         return {'message': 'Link and its history have been successfully deleted.'}
-    raise HTTPException(status_code=204, detail='No Content Found!')
+    raise HTTPException(status_code=404, detail='Link Not Found!')
