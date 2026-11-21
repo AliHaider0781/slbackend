@@ -10,7 +10,7 @@ DATABASE_URL = os.environ.get('DATABASE_URL')
 if not DATABASE_URL:
     raise ValueError('DATABASE_URL is missing!')
 
-engine = create_engine(DATABASE_URL, echo=True)
+engine = create_engine(DATABASE_URL)
 
 def add_link(code: str, url: str) -> None:
     link = Link(code=code, url=url)
