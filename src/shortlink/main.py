@@ -39,27 +39,28 @@ def get_user_id(request: Request):
 
     if not state.is_signed_in:
         raise HTTPException(status_code=401, detail='Unauthorized')
-    return state.payload["sub"]
+    return state.payload["sub"] # type: ignore
 
 @app.post('/links', status_code=201)
 def create_url(link: LinkCreate, user_id: str = Depends(get_user_id)) -> dict[str, str]:
     url = link.url
     str_url = str(url)
     code: str = code_generator()
-    add_link(code, str_url)
+    add_link(code, str_url, user_id)
     return {'code': code, 'url': str_url}
 
 @app.get('/links')
 def get_all_links(user_id: str = Depends(get_user_id)):
-    all_links = get_all()
+    all_links = get_all(user_id)
     return all_links
 
 @app.get('/stats/{code}')
 def get_stat(code: str, user_id: str = Depends(get_user_id)):
-    click = get_click(code)
-    if click:
+    try:
+        click = get_click(code, user_id)
         return click
-    raise HTTPException(status_code=404, detail='No Click Found!')
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=e)
 
 @app.get('/{code}')
 def follow_url(code: str, request: Request) -> RedirectResponse:
@@ -74,7 +75,7 @@ def follow_url(code: str, request: Request) -> RedirectResponse:
 
 @app.delete('/links/{code}')
 def remove_url(code: str, user_id: str = Depends(get_user_id)) -> dict[str, str]:
-    delete_link_success = delete_link(code)
+    delete_link_success = delete_link(code, user_id)
     if delete_link_success:
         return {'message': 'Link and its history have been successfully deleted.'}
     raise HTTPException(status_code=404, detail='Link Not Found!')
