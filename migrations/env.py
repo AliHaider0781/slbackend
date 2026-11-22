@@ -4,7 +4,7 @@ from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 
 from alembic import context
-from database.db import database_url
+from database.db import DATABASE_URL
 
 # =====================================================================
 # STEP 5: Tell Alembic about your tables (Imports)
@@ -22,7 +22,7 @@ config = context.config
 # STEP 4: Point Alembic at your database
 # =====================================================================
 # Inject your database_url string dynamically into the Alembic configuration
-config.set_main_option("sqlalchemy.url", str(database_url))
+config.set_main_option("sqlalchemy.url", str(DATABASE_URL))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
