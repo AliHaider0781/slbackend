@@ -34,7 +34,8 @@ app.add_middleware(
 def get_user_id(request: Request):
     state = authenticate_request(request, AuthenticateRequestOptions(
         secret_key=os.environ.get('CLERK_SECRET_KEY'),
-        authorized_parties=["http://localhost:5173"]
+        authorized_parties=["http://localhost:5173"],
+        clock_skew_in_ms=10000
     ))
 
     if not state.is_signed_in:
