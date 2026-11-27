@@ -7,6 +7,9 @@ import secrets
 import string
 from database.db import get_link, add_link, get_all, add_click, get_click, delete_link
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 class LinkCreate(BaseModel):
     url: HttpUrl
@@ -14,6 +17,17 @@ class LinkCreate(BaseModel):
 app = FastAPI()
 
 ALPHABET: str = string.ascii_letters + string.digits
+
+CLERK_SECRET_KEY: str | None = os.environ.get('CLERK_SECRET_KEY')
+
+FRONTEND_ORIGIN: str | None = os.environ.get('FRONTEND_ORIGIN')
+
+if not FRONTEND_ORIGIN:
+    raise ValueError('FRONTEND_ORIGIN is missing!')
+
+if not CLERK_SECRET_KEY:
+    raise ValueError('CLERK_SECRET_KEY is missing!')
+
 
 def code_generator() -> str:
     while True:
@@ -25,7 +39,7 @@ def code_generator() -> str:
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[FRONTEND_ORIGIN],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -33,8 +47,8 @@ app.add_middleware(
 
 def get_user_id(request: Request):
     state = authenticate_request(request, AuthenticateRequestOptions(
-        secret_key=os.environ.get('CLERK_SECRET_KEY'),
-        authorized_parties=["http://localhost:5173"],
+        secret_key=CLERK_SECRET_KEY,
+        authorized_parties=[FRONTEND_ORIGIN], # type: ignore
         clock_skew_in_ms=10000
     ))
 
