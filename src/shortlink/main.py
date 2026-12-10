@@ -48,6 +48,7 @@ app.add_middleware(
 def get_user_id(request: Request):
     state = authenticate_request(request, AuthenticateRequestOptions(
         secret_key=CLERK_SECRET_KEY,
+        accepts_token=["session_token"],
         authorized_parties=[FRONTEND_ORIGIN], # type: ignore
         clock_skew_in_ms=10000
     ))

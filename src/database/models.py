@@ -10,8 +10,7 @@ class Link(SQLModel, table=True):
     code: str = Field(unique=True, index=True)
     url: str
     created_at: datetime = Field(default_factory=utc_now, sa_type=DateTime(timezone=True))
-    user_id: str | None = Field(default=None, index=True)
-
+    user_id: str = Field(index=True)
 class Click(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     link_id: int = Field(index=True, foreign_key='link.id', ondelete='CASCADE')
