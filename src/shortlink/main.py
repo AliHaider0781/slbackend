@@ -8,8 +8,13 @@ import string
 from database.db import get_link, add_link, get_all, add_click, get_click, delete_link
 import os
 from dotenv import load_dotenv
+import sentry_sdk
 
 load_dotenv()
+
+sentry_sdk.init(
+    dsn=os.getenv("SENTRY_DSN"),
+)
 
 class LinkCreate(BaseModel):
     url: HttpUrl
