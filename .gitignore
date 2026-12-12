@@ -12,3 +12,5 @@ wheels/
 
 # Environment secrets and credentials
 .env
+.env.*
+!.env.example
