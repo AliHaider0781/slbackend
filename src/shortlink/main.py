@@ -19,7 +19,16 @@ sentry_sdk.init(
 class LinkCreate(BaseModel):
     url: HttpUrl
 
-app = FastAPI()
+app = FastAPI(
+    title="Shortly API",
+    description=(
+        "URL shortening API with per-user links and click analytics. "
+        "Protected endpoints require a Clerk session token "
+        "(`Authorization: Bearer <token>`), which the Shortly frontend "
+        "obtains after sign-in. The redirect endpoint `GET /{code}` is public."
+    ),
+    version="0.1.0",
+)
 
 ALPHABET: str = string.ascii_letters + string.digits
 
@@ -62,7 +71,7 @@ def get_user_id(request: Request):
         raise HTTPException(status_code=401, detail='Unauthorized')
     return state.payload["sub"] # type: ignore
 
-@app.post('/links', status_code=201)
+@app.post('/links', status_code=201, tags=["Links"], summary="Create a short link")
 def create_url(link: LinkCreate, user_id: str = Depends(get_user_id)) -> dict[str, str]:
     url = link.url
     str_url = str(url)
@@ -70,12 +79,12 @@ def create_url(link: LinkCreate, user_id: str = Depends(get_user_id)) -> dict[st
     add_link(code, str_url, user_id)
     return {'code': code, 'url': str_url}
 
-@app.get('/links')
+@app.get('/links', tags=["Links"], summary="List your links")
 def get_all_links(user_id: str = Depends(get_user_id)):
     all_links = get_all(user_id)
     return all_links
 
-@app.get('/stats/{code}')
+@app.get('/stats/{code}', tags=["Analytics"], summary="Click statistics for a link")
 def get_stat(code: str, user_id: str = Depends(get_user_id)):
     try:
         click = get_click(code, user_id)
@@ -83,7 +92,7 @@ def get_stat(code: str, user_id: str = Depends(get_user_id)):
     except ValueError as e:
         raise HTTPException(status_code=404, detail=e)
 
-@app.get('/{code}')
+@app.get('/{code}', tags=["Redirect"], summary="Redirect to the original URL")
 def follow_url(code: str, request: Request) -> RedirectResponse:
     link = get_link(code)
     referrer: str | None = request.headers.get('referer')
@@ -94,7 +103,7 @@ def follow_url(code: str, request: Request) -> RedirectResponse:
         return RedirectResponse(url=link.url)
     raise HTTPException(status_code=404, detail='Link Not Found!')
 
-@app.delete('/links/{code}')
+@app.delete('/links/{code}', tags=["Links"], summary="Delete a link")
 def remove_url(code: str, user_id: str = Depends(get_user_id)) -> dict[str, str]:
     delete_link_success = delete_link(code, user_id)
     if delete_link_success:
