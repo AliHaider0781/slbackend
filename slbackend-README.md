@@ -14,7 +14,7 @@
 A FastAPI service that creates short links, redirects visitors, records every click, and serves per-user link and analytics data to the React frontend.<br />
 This repository is the **backend**. The frontend lives in the [Shortly repo](https://github.com/AliHaider0781/Shortly).
 
-[**Live Application**](https://shortly-frontend-rose.vercel.app) · [**Frontend Repository**](https://github.com/AliHaider0781/Shortly) · [**Report a Bug**](https://github.com/AliHaider0781/slbackend/issues)
+[**Live Application**](https://shortly-frontend-rose.vercel.app) · [**API Docs**](https://shortly-backend-phi.vercel.app/docs) · [**Frontend Repository**](https://github.com/AliHaider0781/Shortly) · [**Report a Bug**](https://github.com/AliHaider0781/slbackend/issues)
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
@@ -51,7 +51,9 @@ This repository is the **backend**. The frontend lives in the [Shortly repo](htt
 | `DELETE` | `/links/{code}` | Required | Delete one of the user's links. Its click records are removed with it. |
 | `GET`    | `/{code}`       | Public   | Redirect to the original URL and record the click.                     |
 
-Protected endpoints require a valid Clerk session token. Once the server is running locally, interactive documentation is available at `http://127.0.0.1:8001/docs`.
+Protected endpoints require a valid Clerk session token and reject requests without one, so try them through the [live application](https://shortly-frontend-rose.vercel.app), which handles sign-in. The public redirect endpoint works directly: open any short link.
+
+The full API reference is published as Swagger UI at [`/docs`](https://shortly-backend-phi.vercel.app/docs), and locally at `http://127.0.0.1:8001/docs`.
 
 ---
 
@@ -66,8 +68,8 @@ The decisions behind the code, not just the endpoints.
 | **Click analytics at the source**  | Every redirect writes a click record (referrer, user agent, timestamp). The frontend turns these into the seven-day chart, per-link drill-down, and recent activity feed.                                                    |
 | **Data integrity**                 | Deleting a link cascades to its click records at the database level, so there are no orphaned rows.                                                                                                                          |
 | **Versioned schema**               | Alembic migrations track every schema change, from the first link table through user ownership, click tracking, and cascade deletes.                                                                                         |
-| **Fail-fast configuration**        | The app refuses to start if `CLERK_SECRET_KEY` is missing, instead of failing later on the first protected request.                                                                                                          |
-| **Restricted cross-origin access** | The API is configured with the frontend's origin through `FRONTEND_ORIGIN` instead of accepting requests from anywhere.                                                                                                      |
+| **Fail-fast configuration**        | The app refuses to start if `CLERK_SECRET_KEY` or `FRONTEND_ORIGIN` is missing, instead of failing later on the first request.                                                                                               |
+| **Restricted cross-origin access** | CORS is limited to the configured `FRONTEND_ORIGIN` instead of allowing every origin, and the same origin is passed to Clerk as an authorized party, so session tokens are only accepted from the Shortly frontend.          |
 | **Error monitoring**               | Sentry is wired in through `SENTRY_DSN`, so backend failures in production are captured instead of going unnoticed.                                                                                                          |
 | **Secrets stay out of git**        | Credentials are read from environment variables. `.env` is git-ignored and only `.env.example` is committed.                                                                                                                 |
 | **Reproducible environment**       | Dependencies are locked with `uv`, the Python version is pinned, and Docker Compose starts a matching local Postgres in one command.                                                                                         |
@@ -181,13 +183,13 @@ The API is now available at `http://127.0.0.1:8001`, with interactive docs at `/
 
 Copy `.env.example` to `.env` and fill in your values:
 
-| Variable                                                             | Description                                                                                                                |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Credentials and host port for the local Docker Compose database. `POSTGRES_PORT` must match the port in `DATABASE_URL`.    |
-| `DATABASE_URL`                                                       | Connection string the app uses, e.g. `postgresql+psycopg://user:password@localhost:5433/dbname` (a Neon URL in production) |
-| `FRONTEND_ORIGIN`                                                    | URL of the frontend the API accepts requests from, e.g. `http://localhost:5173`                                            |
-| `CLERK_SECRET_KEY`                                                   | Clerk **secret** key, used server-side to verify session tokens. The app will not start without it.                        |
-| `SENTRY_DSN`                                                         | Sentry project DSN for backend error monitoring                                                                            |
+| Variable                                                             | Description                                                                                                                                        |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_PORT` | Credentials and host port for the local Docker Compose database. `POSTGRES_PORT` must match the port in `DATABASE_URL`.                            |
+| `DATABASE_URL`                                                       | Connection string the app uses, e.g. `postgresql+psycopg://user:password@localhost:5433/dbname` (a Neon URL in production)                         |
+| `FRONTEND_ORIGIN`                                                    | **Required.** URL of the frontend, e.g. `http://localhost:5173`. Used for CORS and as Clerk's authorized party. The app will not start without it. |
+| `CLERK_SECRET_KEY`                                                   | Clerk **secret** key, used server-side to verify session tokens. The app will not start without it.                                                |
+| `SENTRY_DSN`                                                         | Sentry project DSN for backend error monitoring (optional locally)                                                                                 |
 
 > Never commit `.env`. Only `.env.example`, with placeholder values, belongs in version control.
 
